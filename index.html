@@ -24,6 +24,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .pbar .pl .mk{font-size:11px}
 .pbar .pl .mini{display:flex;gap:5px;font-size:11.5px;line-height:1.2;color:var(--fg)}
 .pbar .pl .mini i{font-style:normal;font-weight:600}
+.mini.big{display:flex;gap:8px;font-size:13px;margin-right:8px;flex-wrap:wrap}.mini i{font-style:normal;font-weight:600}
 .mini .cs{color:var(--red)}.mini .cu{color:var(--green)}.mini .cm{color:var(--blue)}.mini .cz{color:var(--yellow)}.mini .co{color:#c9a8f0}.mini .cg{color:var(--gold2)}
 .pbar .pl.sel{outline:1px solid var(--gold2);outline-offset:-1px}
 .pbar .pl.turn{background:rgba(224,178,90,.24);border-color:var(--gold);box-shadow:0 0 10px rgba(224,178,90,.35)}
@@ -137,6 +138,7 @@ details.manual{margin-top:6px;font-size:12px;opacity:.8}details.manual summary{c
 @media (max-width:640px){.resgrid{grid-template-columns:1fr}.fieldpic{max-width:220px}}
 .bcard{position:absolute;transform:translate(-50%,-50%);cursor:pointer;filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))}
 .bcard img{width:100%;display:block;border-radius:3px;border:2px solid var(--gold);pointer-events:none}
+.bcard .bcnt{position:absolute;right:-8%;top:-8%;background:var(--gold);color:#22180c;font-weight:700;border-radius:999px;padding:0 .3em;line-height:1.2}
 .zoombar{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));bottom:10px;display:flex;gap:4px;z-index:5}
 .zoombar .btn{background:rgba(31,26,20,.9)}
 .hint{position:absolute;left:10px;bottom:10px;font-size:12px;color:var(--muted);background:rgba(20,17,13,.8);padding:4px 8px;border-radius:6px;z-index:5;max-width:60%}
@@ -373,7 +375,7 @@ const CF={
 15:{fm:"instead",st:{s:8,u:6,m:7},friend:1,hunt:1,o:[{l:"Эльф идёт с тобой (друг)",need:"good",main:1,e:_K},ENEMY({g:10,disc:1},{z:-1,u:-1,leave:1},{l:"Эльф нападает",need:"notgood"})]},
 16:{o:[{l:"Бросить кубик",main:1,roll:[1,[1,3,"Пропускаешь 1 ход.",{skip:1,disc:1}],[4,5,"+1 ПЖ и +1 ПС.",{z:1,s:1,disc:1}],[6,6,"Нимфы дарят любой предмет или амулет.",{item:"любой предмет или амулет",disc:1}]]}]},
 17:{o:[{l:"Хумбаба",main:1,e:{fx:"humbaba",disc:1}}]},
-18:{st:{s:"self",u:"self",m:"self"},friend:1,o:[{l:"Я честный: телепат идёт со мной",main:1,e:_K},ENEMY({u:2,disc:1},{z:-1,u:-1,o:1,leave:1},{l:"Я нечестный: битва умом",w:"u"})]},
+18:{fm:"instead",st:{s:"self",u:"self",m:"self"},friend:1,o:[{l:"Я честный: телепат идёт со мной",main:1,e:_K},ENEMY({u:2,disc:1},{z:-1,u:-1,o:1,leave:1},{l:"Я нечестный: битва умом",w:"u"})]},
 19:{o:[{l:"Бросить кубик",main:1,roll:[1,[1,1,"Теряешь 1 ПМ.",{m:-1,disc:1}],[2,2,"Теряешь 2 ПМ.",{m:-2,disc:1}],[3,3,"Теряешь 3 ПМ.",{m:-3,disc:1}],[4,4,"+5 талеров.",{g:5,disc:1}],[5,5,"+10 талеров.",{g:10,disc:1}],[6,6,"+15 талеров.",{g:15,disc:1}]]}]},
 20:{o:[{l:"Бросить кубик",main:1,roll:[1,[1,2,"Скорпион укусил: −1 ПЖ, −1 ПУ, +1 ПО.",{z:-1,u:-1,o:1,disc:1}],[3,4,"Самородок: +8 талеров.",{g:8,disc:1}],[5,6,"Алмаз: +15 талеров.",{g:15,disc:1}]]}]},
 21:{o:[{l:"Странники",main:1,e:{fx:"wanderers",disc:1}}]},
@@ -612,7 +614,7 @@ function questStops(p){ const s=new Set(); for(const id of p.cards){ for(const r
 function redeemBox(r,p,name){
   const list=[]; for(const id of p.cards) for(const rd of (CF[id]&&CF[id].redeem)||[]) if(rd.at===name) list.push([id,rd]);
   if(!list.length) return "";
-  return h("div",{class:"shop"},h("b",{text:"Карты, которые можно использовать здесь"}),h("div",{class:"row"},list.map(([id,rd])=>h("button",{class:"btn small gold",disabled:!canAct()||(rd.e.g<0&&p.g<-rd.e.g),onclick:()=>{
+  return h("div",{class:"shop"},h("b",{text:"Карты, которые можно использовать здесь"}),h("div",{class:"row"},list.map(([id,rd])=>h("button",{class:"btn small gold",disabled:!canAct()||(rd.e.g<0&&p.g<-rd.e.g),onclick:()=>{ r=S.res||r; p=resP()||p;
     p.cards.splice(p.cards.indexOf(id),1); S.discard.push(id); const out=[]; const e=rd.e;
     for(const k of ["s","u","m","z","o"]) if(e[k]) addStat(p,k,e[k],out);
     if(e.g){ p.g+=e.g; out.push(`${e.g>0?"+":"−"}${Math.abs(e.g)} талеров`) }
@@ -622,7 +624,7 @@ function redeemBox(r,p,name){
       else if(v===6){ out.push("🎲 6: товар в чёрных списках, конфискован, ты отправляешься в полицейский участок"); r.go="Полицейский участок" }
       else { p.cards.push(id); S.discard.pop(); out.push(`🎲 ${v}: спроса нет, минерал остаётся у тебя`) } }
     if(rd.free){ r.free=(r.free||0)+rd.free; r.optDone=0; out.push(`${rd.free} ${plural(rd.free,"бесплатная игра","бесплатные игры","бесплатных игр")}`) }
-    r.used=1; resLine(`Карта №${id}: ${out.join(", ")}.`,"fx"); log(`<b>${esc(p.name)}</b> использует карту №${id} на поле «${esc(name)}»: ${esc(out.join(", "))}.`); commit()
+    r.used=1; resLine(`Карта №${id}: ${out.join(", ")}.`,"fx"); log(`<b>${esc(p.name)}</b> использует карту №${id} на поле «${esc(name)}»: ${esc(out.join(", "))}.`); if(r.go&&!S.drawn.length) resAfter(); else commit()
   },text:`№${id}: ${rd.l}`}))));
 }
 function effectsBox(p){
@@ -1156,8 +1158,9 @@ function preFight(id,kind){
   if(kind==="hex"){ const v=d6(); S.dice={by:p.name,vals:[v],ts:Date.now()}; if(v===6){ const cs=[...reachable(p.cell,6).exact]; cardLine("Королева ведьм заколдовала карту (🎲 6): выбери поле на расстоянии 6 в любом направлении.","fx"); S.res.pick={kind:"card",id,who:"Королева ведьм",title:"Куда уходит заколдованная карта (6 полей):",cells:cs} } else cardLine(`Королева ведьм колдует: 🎲 ${v}. Не вышло.`,"roll") }
   if(S.res&&S.res.go&&!S.drawn.length&&!S.res.lastCard) resAfter(); else commit();
 }
+function friendVal(p,fid,w){ const v=CF[fid]&&CF[fid].st?CF[fid].st[w]:0; return v==="self"?p[w]:(+v||0) }
 function friendFight(id,o,fid){
-  const p=cardOwner(), f=fightCalc(id,o), fv=+CF[fid].st[f.w]||0, nm=FNAME[fid]||(p.charm&&fid===p.charm.id?"заговорённый":"друг");
+  const p=cardOwner(), f=fightCalc(id,o), fv=friendVal(p,fid,f.w), nm=FNAME[fid]||(p.charm&&fid===p.charm.id?"заговорённый":"друг");
   const rp=d6(), ro=d6(), tp=fv+rp, to=f.opp+ro; S.dice={by:p.name,vals:[rp,ro],ts:Date.now()};
   const res=tp>to?"win":tp<to?"lose":"draw";
   cardLine(`Вместо тебя бьётся ${nm} (${STATN[f.w]}): ${fv}+🎲${rp} = ${tp}, противник ${f.opp}+🎲${ro} = ${to}. ${res==="win"?"Победа! Трофей твой.":res==="lose"?`${nm} погибает, тебя штраф не касается.`:`Ничья: ${nm} уходит и остаётся на поле.`}`,res==="win"?"fx":res==="lose"?"bad":"roll");
@@ -1227,7 +1230,7 @@ function cardButtons(id){
     if(o.fight&&ok&&!(st&&st.fight)) for(const [iid,inm,val] of itemFighters(p,fightCalc(id,o).w)){ const f=fightCalc(id,o);
       row.append(h("button",{class:"btn small itm",disabled:!act,onclick:()=>{ ensureCardRes(); cardLine(`Карта №${id}: ${o.l}`,"from"); itemFight(id,o,iid,inm,val); cardFin(p) },text:`${o.l}: в бой идёт ${inm} (${val} против ${f.opp})`})) }
     if(o.fight&&ok) for(const fid of friendsOf(p).filter(x=>(CF[x].fm==="instead"||x===p.wf||(p.charm&&x===p.charm.id))&&CF[x].st&&x!==id)){
-      const f=fightCalc(id,o), fv=+CF[fid].st[f.w]||0;
+      const f=fightCalc(id,o), fv=friendVal(p,fid,f.w);
       row.append(h("button",{class:"btn small",disabled:!act,onclick:()=>{ ensureCardRes(); cardLine(`Карта №${id}: ${o.l}`,"from"); friendFight(id,o,fid); if(S.res&&S.res.go&&!S.drawn.length&&!S.res.lastCard) resAfter(); else commit() },text:`${o.l}: в бой идёт ${FNAME[fid]||(p.charm&&fid===p.charm.id?"заговорённый":"друг")} (${fv} против ${f.opp})`}));
     }
   }
@@ -1422,7 +1425,7 @@ function bugReport(){
   const st=h("p",{class:"empty",text:(online.db||REPORT_FORM.url)?"Вместе с описанием отправится снимок партии и последние записи журнала, чтобы ошибку можно было повторить.":"Онлайн-режим недоступен: отчёт сохранится только в этом браузере."});
   const send=h("button",{class:"btn gold",onclick:async()=>{ const text=ta.value.trim(); if(!text){ ta.focus(); return }
     send.disabled=true; let state=""; try{ state=JSON.stringify(S); if(state.length>180000) state="" }catch(e){}
-    const row={text:text.slice(0,4000), by:online.uid||"", name:online.me||"", at:Date.now(), ver:43, mode:MODE, round:S?S.round:0, turnOf:S&&cur()?cur().name:"", log:S?S.log.slice(-20).map(l=>String(l.x).replace(/<[^>]+>/g,"")):[], state};
+    const row={text:text.slice(0,4000), by:online.uid||"", name:online.me||"", at:Date.now(), ver:44, mode:MODE, round:S?S.round:0, turnOf:S&&cur()?cur().name:"", log:S?S.log.slice(-20).map(l=>String(l.x).replace(/<[^>]+>/g,"")):[], state};
     let sent=false; try{ sent=await sendReportToForm(row) }catch(e){}
     try{ if(online.db) await online.db.collection("reports").add(row); else { const k="korona-reports"; const a=JSON.parse(localStorage.getItem(k)||"[]"); a.push(row); localStorage.setItem(k,JSON.stringify(a)) }
       ov.remove(); toast(sent||online.db?"Спасибо! Описание ошибки отправлено.":"Спасибо! Отчёт сохранён в этом браузере.") }
@@ -1564,11 +1567,16 @@ function renderBoard(key){
   if(!IMG_CACHE[key]) IMG_CACHE[key]=h("img",{class:"boardimg",src:B.src,width:B.w,height:B.h,alt:key==="board1"?"Поле: Мир приключений":"Поле: Королевство Эмбер",draggable:"false"});
   stage.append(IMG_CACHE[key]);
   // карты, оставленные на поле
-  S.onBoard.forEach((c,idx)=>{ if((c.b||1)!==bnum) return;
-    const el=h("div",{class:"bcard",title:"Карта №"+c.id,style:{left:c.x*100+"%",top:c.y*100+"%",width:B.card*B.w+"px"},
-      onclick:e=>{if(el._moved) return; showBoardCard(idx)}},h("img",{src:advSrc(c.id),alt:"Карта приключений "+c.id}));
+  // лежат рубашкой вверх: на поле видно только, сколько их
+  const groups=new Map();
+  S.onBoard.forEach((c,idx)=>{ if((c.b||1)!==bnum) return; const k=c.cell!=null?"c"+c.cell:"i"+idx; if(!groups.has(k)) groups.set(k,{c,n:0}); groups.get(k).n++ });
+  for(const {c,n} of groups.values()){
+    const where=c.cell!=null&&CELLS[c.cell]?` на поле «${CELLS[c.cell][0]}»`:"";
+    const txt=`${n} ${plural(n,"карта","карты","карт")} приключений${where} рубашкой вверх. Откроются, когда путник встанет на это поле.`;
+    const el=h("div",{class:"bcard",title:txt,style:{left:c.x*100+"%",top:c.y*100+"%",width:B.card*B.w+"px"},
+      onclick:()=>{ if(el._moved) return; toast(txt) }},h("img",{src:"img/adv/back.webp",alt:txt}),n>1?h("span",{class:"bcnt",style:{fontSize:Math.round(B.card*B.w*.4)+"px"},text:"×"+n}):null);
     stage.append(el);
-  });
+  }
   // фишки
   S.players.forEach((p,i)=>{ if(p.b!==bnum||p.out) return;
     const t=p.prince!=null?PRINCES[p.prince].t:CHARS[p.ch].t;
@@ -1832,7 +1840,7 @@ function drawFor(n){
   const got=takeFromDeck(n);
   { const q=resP(); if(q&&q.snakeman&&q.cards.includes(41)&&got.some(c=>CTYPE[c]==="snake")){ q.cards.splice(q.cards.indexOf(41),1); got.push(41); resLine("Встреча со змеёй или драконом: человек-змея снова появляется и бьётся с тобой.","bad") } }
   S.drawn=S.drawn.concat(got).sort((a,b)=>a-b);
-  resLine(`Взято ${got.length} ${plural(got.length,"карта","карты","карт")} приключений: №${got.sort((a,b)=>a-b).join(", №")}. Выполняйте по порядку номеров.`,"fx");
+  got.sort((a,b)=>a-b); resLine(`Взято ${got.length} ${plural(got.length,"карта","карты","карт")} приключений.${got.length>1?" Они открываются по очереди.":""}`,"fx");
   log(`<b>${esc(resP().name)}</b> берёт ${got.length} ${plural(got.length,"карту","карты","карт")} приключений.`);
 }
 function rollTable(tbl){
@@ -1883,8 +1891,8 @@ function fieldBegin(){
 function finishRes(force){
   const r=S.res; if(!r) return; const p=resP(); const f=FIELDS[CELLS[r.cell][0]];
   if(!force){
-    if(f.shop&&!r.used){ if(p.g>=5){ p.g-=5; resLine("Ничего не менял: −5 талеров за вход.","fx") } else { r.sub={type:"fee",opts:[{l:"Потерять 1ПЖ",e:{z:-1}},{l:"Потерять 1ПУ",e:{u:-1}}]}; commit(); return } }
-    if(f.zagot&&!r.used){ if(p.g>=2){ p.g-=2; resLine("Ничего не сдал: −2 талера за вход.","fx") } else { r.sub={type:"fee",opts:[{l:"Потерять 1ПС",e:{s:-1}},{l:"Потерять 1ПЖ",e:{z:-1}}]}; commit(); return } }
+    if(f.shop&&!r.used){ if(p.g>=5){ p.g-=5; resLine("Ничего не менял: −5 талеров за вход.","fx"); log(`<b>${esc(p.name)}</b> ничего не меняет и платит 5 талеров за вход.`) } else { r.sub={type:"fee",opts:[{l:"Потерять 1ПЖ",e:{z:-1}},{l:"Потерять 1ПУ",e:{u:-1}}]}; commit(); return } }
+    if(f.zagot&&!r.used){ if(p.g>=2){ p.g-=2; resLine("Ничего не сдал: −2 талера за вход.","fx"); log(`<b>${esc(p.name)}</b> ничего не сдаёт в заготконтору и платит 2 талера за вход.`) } else { r.sub={type:"fee",opts:[{l:"Потерять 1ПС",e:{s:-1}},{l:"Потерять 1ПЖ",e:{z:-1}}]}; commit(); return } }
     if(f.proval&&!r.used&&!r.provalBlocked){ const out=[]; for(const k in f.loseE) addStat(p,k,f.loseE[k],out); log(`<b>${esc(p.name)}</b> не уходит в Эмбер и теряет ${esc(out.join(", "))}.`) }
   }
   if(S.after&&S.after.length){ const keep=[]; for(const a of S.after){ if(a.pi===r.p&&CELLS[r.cell][0]!==a.cell){ const out=[]; addStat(P(a.pi),"o",a.o,out); log(`<b>${esc(P(a.pi).name)}</b> выполнил условия поля «${esc(a.cell)}» (${esc(a.why)}): ${esc(out.join(", "))}.`) } else keep.push(a) } S.after=keep }
@@ -1903,6 +1911,7 @@ function goChoiceBox(r){
   if(!r.goChoices) return null;
   return h("div",{class:"gochoice"},h("div",{class:"empty",text:"Выбери поле, куда отправляешься:"}),h("div",{class:"row"},r.goChoices.map(n=>h("button",{class:"btn small gold",disabled:!canAct(),onclick:()=>{ r.goChoices=null; r.go=n; r.lastCard=null; if(!S.drawn.length) resAfter(); else commit() },text:n}))));
 }
+function queueBacks(rest){ return h("div",{class:"queue"},h("span",{class:"empty",text:`Дальше по очереди: ${rest.length} ${plural(rest.length,"карта","карты","карт")} рубашкой вверх`}),h("div",{class:"thumbs"},rest.map(()=>h("img",{src:"img/adv/back.webp",alt:"Карта рубашкой вверх",title:"Откроется, когда до неё дойдёт очередь"})))) }
 function cardLayout(r,f,name,lines,ctrl,doneBtn){
   const lc=r.lastCard;
   const id=lc?lc.id:S.drawn[0], rest=lc?S.drawn.slice():S.drawn.slice(1);
@@ -1911,11 +1920,11 @@ function cardLayout(r,f,name,lines,ctrl,doneBtn){
     goChoiceBox(r),pickBox(r),r.hpay?hpayRow():null,h("div",{class:"row"},h("span",{class:"spacer"}),h("button",{class:"btn gold",disabled:!canAct()||!!r.goChoices||!!r.pick||!!r.hpay,onclick:()=>{r.lastCard=null;if((r.go||r.amber)&&!S.drawn.length) resAfter(); else commit()},text:rest.length?"Следующая карта →":"Продолжить"}))):null;
   if(lc) return h("div",{class:"cardgrid"},
     h("div",{class:"cardcol"},h("img",{class:"cardimg",src:advSrc(id),alt:"Карта приключений №"+id}),
-      rest.length?h("div",{class:"queue"},h("span",{class:"empty",text:"Дальше по порядку:"}),h("div",{class:"thumbs"},rest.map(x=>h("img",{src:advSrc(x),alt:"Карта №"+x,title:"№"+x})))):null),
+      rest.length?queueBacks(rest):null),
     h("div",{class:"restext"},h("p",{class:"empty",text:`Поле «${name}»: ${f.t}`}),res));
   return h("div",{class:"cardgrid"},
     h("div",{class:"cardcol"},h("img",{class:"cardimg",src:advSrc(id),alt:"Карта приключений №"+id}),
-      rest.length?h("div",{class:"queue"},h("span",{class:"empty",text:"Дальше по порядку:"}),h("div",{class:"thumbs"},rest.map(x=>h("img",{src:advSrc(x),alt:"Карта №"+x,title:"№"+x})))):null),
+      rest.length?queueBacks(rest):null),
     h("div",{class:"restext"},
       h("p",{class:"empty",text:`Поле «${name}»: ${f.t}`}),
       lines, ctrl,
@@ -1958,7 +1967,7 @@ function renderRes(){
     ctrl.append(h("div",{class:"row"},B("Крутить карусель: новый путник",()=>{S.deadCh=S.deadCh||[]; if(!S.deadCh.includes(p.ch)) S.deadCh.push(p.ch); const dead=p.ch; p.ch=-1; const free=charPool(); p.ch=dead; const n=free[Math.floor(Math.random()*free.length)]; S.spin={pool:free,ch:n,title:`${p.name}: новый путник`,ts:Date.now()};const ch=CHARS[n];Object.assign(p,{ch:n,s:ch.s,u:ch.u,m:ch.m,z:ch.z,o:0,g:ch.g,a:ch.a,items:[],cards:[],skip:0,debt:0,mutB:0,stolen:null});if(ch.item&&S.supply.includes(ch.item)){S.supply.splice(S.supply.indexOf(ch.item),1);p.items.push(ch.item)}placeOn(p,CELL_IX[ch.st]);log(`<b>${esc(p.name)}</b> начинает заново путником ${esc(ch.n)}.`);S.res=null;commit()},"gold"),
       B("Выйти из игры",()=>{p.out=true;log(`<b>${esc(p.name)}</b> выходит из игры.`);S.res=null;commit()})));
   } else if(r.sub&&r.sub.type==="fee"){
-    ctrl.append(h("div",{class:"empty",text:"Денег не хватает. Выберите, чем заплатить:"}),h("div",{class:"row"},r.sub.opts.map(o=>B(o.l,()=>{applyEff(o.e);r.sub=null;finishRes(true)}))));
+    ctrl.append(h("div",{class:"empty",text:"Денег не хватает. Выберите, чем заплатить:"}),h("div",{class:"row"},r.sub.opts.map(o=>B(o.l,()=>{applyEff(o.e);log(`<b>${esc(p.name)}</b>: денег на вход нет, ${esc(o.l.toLowerCase())}.`);r.sub=null;finishRes(true)}))));
   } else if(r.track){
     const T=r.track.kind==="pass"?PASS:BAAL;
     ctrl.append(h("div",{class:"track"},T.slice(1).map((t,i)=>h("div",{class:"sect"+(r.track.pos===i+1?" on":""),title:t[0],text:String(i+1)}))),
@@ -2049,7 +2058,12 @@ function renderRes(){
       if(r.free) ctrl.append(h("div",{class:"empty",text:`Бесплатных игр осталось: ${r.free}.`}));
     }
     if(r.needLoseItem){ ctrl.append(h("div",{class:"empty",text:"Выберите предмет, который теряете:"}),h("div",{class:"thumbs"},p.items.map(id=>h("img",{src:itemSrc(id),alt:"Предмет",onclick:()=>{if(!act)return;p.items.splice(p.items.indexOf(id),1);S.supply.push(id);S.supply.sort((a,b)=>a-b);r.needLoseItem=0;resLine("Предмет потерян.","fx");commit()}})))) }
-    if(r.item) ctrl.append(h("div",{class:"row"},h("span",{text:"Возьмите на поле предметов: "+r.item}),h("button",{class:"btn small",onclick:()=>{resModalOpen=false;showSupply()},text:"Открыть поле предметов"})));
+    if(r.item){ const t=r.item, low=t.toLowerCase();
+      const ok=id=>{ const it=ITEMS[id]; if(!it) return false; if(/любой амулет/.test(low)) return isAmulet(id); if(/любой предмет/.test(low)) return true; return t.split(/ или /i).some(n=>it.n.toLowerCase()===n.trim().toLowerCase()) };
+      const opts=[...new Set(S.supply.filter(ok))];
+      ctrl.append(h("div",{class:"itempick"},h("div",{class:"empty",text:`Выбери 1 предмет (${t}). Он достанется путнику ${p.name}.`}),
+        opts.length?h("div",{class:"thumbs"},opts.map(id=>h("img",{src:itemSrc(id),alt:ITEMS[id].n,title:ITEMS[id].n,onclick:()=>{ if(!act) return; S.supply.splice(S.supply.indexOf(id),1); p.items.push(id); r.item=null; resLine(`Получен предмет: ${ITEMS[id].n}.`,"fx"); log(`<b>${esc(p.name)}</b> получает «${esc(ITEMS[id].n)}» с поля предметов (${esc(t)}).`); commit() }}))):h("div",{class:"empty",text:"Подходящих предметов на поле предметов нет."}),
+        h("button",{class:"btn small linkish",disabled:!act,onclick:()=>{ r.item=null; commit() },text:opts.length?"Не брать":"Понятно"}))) }
   }
   if(r.notes.length) ctrl.append(h("div",{class:"notes"},r.notes.map(n=>h("div",{text:"✋ "+n}))));
   // карты приключений
@@ -2058,10 +2072,10 @@ function renderRes(){
   const blocking=(f.roll&&!r.rolls.length&&!f.proval&&!r.cardsInstead&&!r.track)||(r.track)||r.sub||r.dead||r.needLoseItem||r.choose||(f.obs&&!r.used)||r.goChoices||r.pick;
   const doneBtn=h("div",{class:"row"},h("button",{class:"btn small",onclick:bugReport,title:"Сообщить об ошибке в логике",text:"🐞 Ошибка?"}),h("span",{class:"spacer"}),
     S.drawn.length?h("span",{class:"empty",text:"Разберите карты, чтобы закончить."}):null,
-    B(f.stop||(CELLS[r.cell][1]==="g"&&!r.used&&!f.must)?(r.used?"Готово":"Ничего не делать"):"Готово",()=>finishRes(),r.p===S.turn&&S.tstate&&S.tstate.moved?"":"gold",blocking||S.drawn.length),
+    B(f.zagot&&!r.used?"Ничего не сдавать (вход 2 т)":f.shop&&!r.used?"Ничего не менять (вход 5 т)":f.stop||(CELLS[r.cell][1]==="g"&&!r.used&&!f.must)?(r.used?"Готово":"Ничего не делать"):"Готово",()=>finishRes(),r.p===S.turn&&S.tstate&&S.tstate.moved?"":"gold",blocking||S.drawn.length),
     r.p===S.turn&&S.tstate&&S.tstate.moved?B("Готово и закончить ход →",()=>{finishRes(); if(!S.res) endTurn()},"gold",blocking||S.drawn.length):null);
   const box=h("div",{class:"mbox resbox",role:"dialog","aria-modal":"true","aria-label":name},
-    h("div",{class:"mhead"},h("h2",{text:name}),h("span",{class:"spacer"}),h("span",{class:"chip",style:{borderColor:p.color,color:p.color},text:p.name})),
+    h("div",{class:"mhead"},h("h2",{text:name}),h("span",{class:"spacer"}),statMini(p,1),h("span",{class:"chip",style:{borderColor:p.color,color:p.color},text:p.name})),
     ...(S.drawn.length||r.lastCard?[cardLayout(r,f,name,lines,ctrl,doneBtn)]:[h("div",{class:"resgrid"},fieldPic(r.cell),h("div",{class:"restext"},h("p",{text:f.t}),CELLS[r.cell][1]==="g"&&!f.must?h("p",{class:"empty",text:"Мир Золота: выполнять условия поля не обязательно."}):null,lines,ctrl)),doneBtn]));
   const m=h("div",{class:"modal"},box);
   document.getElementById("modalRoot").replaceChildren(m); resModalOpen=true;
@@ -2126,7 +2140,7 @@ function rollMove(named){
   if(S.tstate.moved) return toast("Вы уже сходили в этот ход");
   if(p.ticket&&!isMad(p)){ const to=CELL_IX[p.ticket]; const t=p.ticket; p.ticket=null; S.tstate.moved=1; log(`<b>${esc(p.name)}</b> прилетает на поле «${esc(t)}».`); placeOn(p,to); startRes(S.turn,to,"Перелёт по авиабилету."); commit(); return }
   if(p.jail){ const v=d6(); S.dice={by:p.name,vals:[v],ts:Date.now()}; if(v<4){ S.tstate.moved=1; log(`<b>${esc(p.name)}</b> сидит в полицейском участке: выпало ${v}.`); commit(); return } p.jail=0; log(`<b>${esc(p.name)}</b> выбрасывает ${v} и выходит из участка.`) }
-  if(CELLS[p.cell][0]==="Выжженная земля"){ const v=d6(); if(v>=5){ S.tstate.moved=1; S.dice={by:p.name,vals:[v],ts:Date.now()}; const to=CELL_IX["Покинутый дом"]; log(`<b>${esc(p.name)}</b> уходит с Выжженной земли: выпало ${v}, заблудился.`); placeOn(p,to); startRes(S.turn,to,`Уходя с Выжженной земли, выпало ${v}: ты заблудился и оказался на поле «Покинутый дом».`); commit(); return } log(`<b>${esc(p.name)}</b> уходит с Выжженной земли: выпало ${v}, дорогу нашёл.`) }
+  if(CELLS[p.cell][0]==="Выжженная земля"){ const v=d6(); if(v>=5){ S.tstate.moved=1; S.dice={by:p.name,vals:[v],ts:Date.now()}; const to=CELL_IX["Покинутый дом"]; log(`<b>${esc(p.name)}</b> уходит с Выжженной земли: выпало ${v}, заблудился.`); toast(`Выжженная земля: уходя, выпало ${v} — заблудился и попал на «Покинутый дом».${named!=null?" Названное число не потрачено.":""}`); placeOn(p,to); startRes(S.turn,to,`Уходя с Выжженной земли, выпало ${v}: ты заблудился и оказался на поле «Покинутый дом».`); commit(); return } log(`<b>${esc(p.name)}</b> уходит с Выжженной земли: выпало ${v}, дорогу нашёл.`) }
   if(p.captive){ const v=d6(); S.dice={by:p.name,vals:[v],ts:Date.now()};
     if(v<=4){ p.captive=0; const out=[]; addStat(p,"o",2,out); log(`<b>${esc(p.name)}</b> вырывается из плена пришельцев: 🎲 ${v}, ${esc(out.join(", "))}. Теперь бросок на ход.`); toast("Ты освободился! Бросай на ход."); commit(); return }
     S.tstate.moved=1; log(`<b>${esc(p.name)}</b> остаётся в плену пришельцев: 🎲 ${v}. Снова условия поля.`); startRes(S.turn,p.cell,`🎲 ${v}: остаёшься в плену и снова выполняешь условия поля.`); commit(); return }
@@ -2188,7 +2202,7 @@ function fixState(){ if(S&&S.players) S.players.forEach(p=>{ if(p.cell==null) p.
 function drawCards(n){
   const got=takeFromDeck(n).sort((a,b)=>a-b);
   S.drawn=S.drawn.concat(got).sort((a,b)=>a-b);
-  log(`<b>${esc(cur().name)}</b> берёт ${got.length} ${plural(got.length,"карту","карты","карт")} приключений: №${got.join(", №")}.`);
+  log(`<b>${esc(cur().name)}</b> берёт ${got.length} ${plural(got.length,"карту","карты","карт")} приключений.`);
   commit(); showDrawn();
 }
 function plural(n,a,b,c){n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;if(n1>1&&n1<5)return b;if(n1===1)return a;return c}
@@ -2223,7 +2237,7 @@ function showDrawn(){
   if(ensureCardRes()){ commit(); return }
   modal("Открытые карты приключений",
     h("p",{class:"empty",text:"Выполняйте по порядку номеров. Карты «можешь…» можно не выполнять и оставить на поле."}),
-    h("div",{class:"cards"},S.drawn.map(id=>h("div",{class:"cardbox"},h("img",{src:advSrc(id),alt:"Карта приключений №"+id}),cardActions(id,"drawn",showDrawn)))));
+    h("div",{class:"cards"},S.drawn.map((id,i)=>i?h("div",{class:"cardbox"},h("img",{src:"img/adv/back.webp",alt:"Карта рубашкой вверх"})):h("div",{class:"cardbox"},h("img",{src:advSrc(id),alt:"Карта приключений №"+id}),cardActions(id,"drawn",showDrawn)))));
 }
 function showBoardCard(idx){
   const c=S.onBoard[idx];
@@ -2302,7 +2316,7 @@ function showCombat(){
       },text:"Сразиться: бросить кубики за обоих"}));
   };
   draw();
-  modal("Битва",h("p",{class:"empty",text:"Качество путника + бонусы + кубик против качества противника + кубик. Кто больше, тот победил."}),body,h("div",{class:"row"},h("span",{class:"spacer"}),h("button",{class:"btn small",onclick:bugReport,text:"🐞 Были ошибки в логике игры"})));
+  modal("Битва",h("div",{class:"row"},h("b",{text:p.name}),statMini(p,1)),h("p",{class:"empty",text:"Качество путника + бонусы + кубик против качества противника + кубик. Кто больше, тот победил."}),body,h("div",{class:"row"},h("span",{class:"spacer"}),h("button",{class:"btn small",onclick:bugReport,text:"🐞 Были ошибки в логике игры"})));
 }
 
 // ---------- игроки ----------
@@ -2356,6 +2370,7 @@ function becomePrince(i){
   commit();
   modal("Вы — "+pr.n+"!",h("img",{class:"big wide",src:charSrc(pr.c),alt:pr.n}));
 }
+function statMini(q,big){ return h("span",{class:"mini"+(big?" big":"")},h("i",{class:"cs",title:"Сила",text:(big?"ПС ":"")+q.s}),h("i",{class:"cu",title:"Ум",text:(big?"ПУ ":"")+q.u}),h("i",{class:"cm",title:"Магия",text:(big?"ПМ ":"")+q.m}),h("i",{class:"cz",title:"Жизнь",text:"♥"+q.z}),h("i",{class:"co",title:"Очки опыта",text:"✦"+q.o}),h("i",{class:"cg",title:"Талеры",text:q.g+"т"})) }
 function isSkipping(q){ return !q.out&&((q.skip||0)>0||!!q.jail||!!q.para||!!q.captive) }
 function showTravCard(q){ const ch=CHARS[q.ch]; const c=q.prince!=null?PRINCES[q.prince]:ch; modal(c.n,h("img",{class:"big wide",src:charSrc(c.c),alt:c.n})) }
 function renderPlayers(){
@@ -2369,7 +2384,7 @@ function renderPlayers(){
       onclick:()=>{ if(i===pi) showTravCard(q); else { ui.sel=i; render() } }},
       h("span",{class:"ava",role:"img","aria-label":CHARS[q.ch].n,style:q.prince!=null?avatarStyle(PRINCES[q.prince].c,[.22,.15]):avatarStyle(CHARS[q.ch].c,(CHINFO[CHARS[q.ch].n]||{av:[.2,.15]}).av)}),
       h("span",{class:"who"},h("b",{text:(q.bot?"🤖 ":"")+q.name}),mark?h("span",{class:"mk",text:" "+mark}):null),
-      h("span",{class:"mini"},h("i",{class:"cs",title:"Сила",text:q.s}),h("i",{class:"cu",title:"Ум",text:q.u}),h("i",{class:"cm",title:"Магия",text:q.m}),h("i",{class:"cz",title:"Жизнь",text:"♥"+q.z}),h("i",{class:"co",title:"Очки опыта",text:"✦"+q.o}),h("i",{class:"cg",title:"Талеры",text:q.g+"т"})));
+      statMini(q));
   }));
 }
 function itemSlots(p,pi){
@@ -2576,7 +2591,7 @@ function botBtnScore(b){
   const m=t.match(/\((ПС|ПУ|ПМ): ты (\d+) против (\d+)\)/); if(m){ const P=pWin(+m[2]-+m[3]); return 3+72*P }
   if(BOTCTX.weakFight&&/^🎒|^🃏|Невидимость|Амулет №7|Бутылка виски|Заклинание|в бой идёт|Вместо тебя/.test(t)) return 58;
   if(/Принять поражение/.test(t)) return 2;
-  if(/^Готово|Ничего не делать|Следующая карта|^Продолжить/.test(t)) return 0;
+  if(/^Готово|Ничего не (делать|сдавать|менять)|Следующая карта|^Продолжить/.test(t)) return 0;
   if(/Бросить|бросок|кубик/i.test(t)) v=55;
   if(/^Взять|идёт со мной|Подружиться|Купить лошадь/.test(t)) v=50;
   if(/Амулет №7|Невидимость|Беспечность|Бутылка виски|Заклинание/.test(t)) v=30;
@@ -2597,7 +2612,7 @@ function botStep(){
     if(botFieldAct(p,root,CELLS[S.res.cell][0])) return;
     const btns=[...root.querySelectorAll("button")].filter(b=>!b.disabled);
     BOTCTX={weakFight:btns.some(b=>{ const m=b.textContent.match(/\((ПС|ПУ|ПМ): ты (\d+) против (\d+)\)/); return m&&pWin(+m[2]-+m[3])<0.35 })};
-    const done=btns.find(b=>/^Готово$|^Ничего не делать$/.test(b.textContent.trim()))||btns.find(b=>/^Следующая карта|^Продолжить/.test(b.textContent.trim()));
+    const done=btns.find(b=>/^Готово$|^Ничего не (делать$|сдавать|менять)/.test(b.textContent.trim()))||btns.find(b=>/^Следующая карта|^Продолжить/.test(b.textContent.trim()));
     const scored=btns.map(b=>[b,botBtnScore(b)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
     if(scored.length&&(!done||scored[0][1]>=40)){ scored[0][0].click(); return }
     if(done){ done.click(); return }

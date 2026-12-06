@@ -1384,14 +1384,25 @@ function connectGame(){
 }
 function switchMode(m){ if(m===MODE) return; MODE=m; try{localStorage.setItem("korona-mode",m)}catch(e){} S=loadLocal(); fixState(); closeModal(); if(online.db) connectGame(); else render() }
 // ---------- отчёты об ошибках ----------
+// Отчёты 🐞 уходят в Google Форму владельца (ответы складываются в его Google Таблицу).
+// url: ссылка formResponse формы; text/info: идентификаторы полей entry.NNN.
+const REPORT_FORM={url:"",text:"",info:""};
+async function sendReportToForm(row){
+  if(!REPORT_FORM.url||!REPORT_FORM.text) return false;
+  const info=["Версия: "+row.ver,"Режим: "+row.mode,"Раунд: "+row.round,"Ходит: "+row.turnOf,"Игрок: "+(row.name||"—"),"Время: "+new Date(row.at).toLocaleString("ru-RU"),"Адрес: "+location.href,"","Журнал:",...row.log,"","Снимок партии:",row.state].join("\n").slice(0,45000);
+  const body=new URLSearchParams(); body.append(REPORT_FORM.text,row.text); if(REPORT_FORM.info) body.append(REPORT_FORM.info,info);
+  await fetch(REPORT_FORM.url,{method:"POST",mode:"no-cors",body});
+  return true;
+}
 function bugReport(){
   const ta=h("textarea",{id:"bugtext",rows:6,placeholder:"Что случилось и что должно было быть по правилам? Например: «на поле Салун выпало 4, вакеро не выдали».",style:{width:"100%",boxSizing:"border-box"}});
-  const st=h("p",{class:"empty",text:online.db?"Вместе с описанием сохранится снимок партии и последние записи журнала, чтобы ошибку можно было повторить.":"Онлайн-режим недоступен: отчёт сохранится только в этом браузере."});
+  const st=h("p",{class:"empty",text:(online.db||REPORT_FORM.url)?"Вместе с описанием отправится снимок партии и последние записи журнала, чтобы ошибку можно было повторить.":"Онлайн-режим недоступен: отчёт сохранится только в этом браузере."});
   const send=h("button",{class:"btn gold",onclick:async()=>{ const text=ta.value.trim(); if(!text){ ta.focus(); return }
     send.disabled=true; let state=""; try{ state=JSON.stringify(S); if(state.length>180000) state="" }catch(e){}
     const row={text:text.slice(0,4000), by:online.uid||"", name:online.me||"", at:Date.now(), ver:43, mode:MODE, round:S?S.round:0, turnOf:S&&cur()?cur().name:"", log:S?S.log.slice(-20).map(l=>String(l.x).replace(/<[^>]+>/g,"")):[], state};
+    let sent=false; try{ sent=await sendReportToForm(row) }catch(e){}
     try{ if(online.db) await online.db.collection("reports").add(row); else { const k="korona-reports"; const a=JSON.parse(localStorage.getItem(k)||"[]"); a.push(row); localStorage.setItem(k,JSON.stringify(a)) }
-      ov.remove(); toast("Спасибо! Описание ошибки отправлено.") }
+      ov.remove(); toast(sent||online.db?"Спасибо! Описание ошибки отправлено.":"Спасибо! Отчёт сохранён в этом браузере.") }
     catch(e){ send.disabled=false; st.textContent="Не удалось отправить: "+((e&&e.message)||e)+". Попробуй ещё раз." } },text:"Отправить"});
   const close=()=>ov.remove();
   const box=h("div",{class:"mbox",role:"dialog","aria-modal":"true","aria-label":"Были ошибки в логике игры"},h("div",{class:"mhead"},h("h2",{text:"Были ошибки в логике игры"}),h("span",{class:"spacer"}),h("button",{class:"btn",onclick:close,text:"Закрыть"})),

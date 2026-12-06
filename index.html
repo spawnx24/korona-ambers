@@ -18,7 +18,26 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .app{display:grid;grid-template-rows:auto auto 1fr;height:100%}
 .pbar{display:flex;gap:6px;overflow-x:auto;padding:6px max(16px,env(safe-area-inset-left,0px));background:var(--panel);border-bottom:1px solid var(--line);scrollbar-width:thin}
-.pbar .pl{flex:0 0 auto;max-width:280px;border-left:3px solid var(--pc);grid-template-columns:40px 1fr auto}
+.pbar .pl{flex:0 0 auto;max-width:200px;border:1px solid var(--line);border-left:3px solid var(--pc);grid-template-columns:28px auto;grid-template-rows:auto auto;column-gap:6px;row-gap:1px;padding:3px 7px 3px 5px}
+.pbar .pl .ava{width:28px;height:28px;grid-row:1/3;border-width:1.5px}
+.pbar .pl .who{font-size:12.5px;line-height:1.2}
+.pbar .pl .mk{font-size:11px}
+.pbar .pl .mini{display:flex;gap:5px;font-size:11.5px;line-height:1.2;color:var(--fg)}
+.pbar .pl .mini i{font-style:normal;font-weight:600}
+.mini .cs{color:var(--red)}.mini .cu{color:var(--green)}.mini .cm{color:var(--blue)}.mini .cz{color:var(--yellow)}.mini .co{color:#c9a8f0}.mini .cg{color:var(--gold2)}
+.pbar .pl.sel{outline:1px solid var(--gold2);outline-offset:-1px}
+.pbar .pl.turn{background:rgba(224,178,90,.24);border-color:var(--gold);box-shadow:0 0 10px rgba(224,178,90,.35)}
+.pbar .pl.skip{background:rgba(74,163,224,.16);border-color:#4a7fa8}
+.pbar .pl.turn.skip{background:rgba(74,163,224,.28)}
+.pbar .pl.out{opacity:.5}
+header.top .icon{font-size:16px;line-height:1;padding:4px 8px;min-width:32px}
+.menuwrap{position:relative}
+.menuveil{position:fixed;inset:0;z-index:40}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:41;min-width:230px;background:var(--panel);border:1px solid var(--gold);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.menu .mi{background:none;border:0;text-align:left;padding:9px 10px;border-radius:6px;white-space:nowrap}
+.menu .mi:hover{background:var(--panel2)}
+.menu .mnote{font-size:12px;color:var(--muted);padding:6px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:2px 0}
+.btn.mainact{min-width:150px;font-size:15px;padding:8px 14px}
 .pbar .pl .dot{display:none}
 .ava{width:40px;height:40px;border-radius:50%;background-repeat:no-repeat;background-color:#000;border:2px solid var(--pc);display:block}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
@@ -133,7 +152,7 @@ aside.side{border-left:1px solid var(--line);background:var(--panel);overflow-y:
 .pl .who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl .who small{color:var(--muted)}
 .pl .mini{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pl.turn .who b::after{content:" · ходит";color:var(--gold);font-weight:400;font-size:12px}
+
 .charimg{width:100%;border-radius:6px;cursor:zoom-in;display:block}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .stat{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -208,6 +227,10 @@ select,input[type=text],input[type=number]{background:var(--panel2);border:1px s
 .res.win{color:var(--good)} .res.lose{color:var(--bad)}
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);padding:8px 14px;border-radius:8px;z-index:60}
 @media (max-width:820px){
+  header.top{gap:6px;padding-block:6px}
+  .brand{font-size:18px}
+  .tabs{order:9;width:100%;flex-wrap:nowrap}
+  .tabs .tab{flex:1;padding:5px 6px}
   body{overflow:auto}
   .app{height:auto;min-height:100%}
   main.table{grid-template-columns:1fr}
@@ -2333,12 +2356,21 @@ function becomePrince(i){
   commit();
   modal("Вы — "+pr.n+"!",h("img",{class:"big wide",src:charSrc(pr.c),alt:pr.n}));
 }
+function isSkipping(q){ return !q.out&&((q.skip||0)>0||!!q.jail||!!q.para||!!q.captive) }
+function showTravCard(q){ const ch=CHARS[q.ch]; const c=q.prince!=null?PRINCES[q.prince]:ch; modal(c.n,h("img",{class:"big wide",src:charSrc(c.c),alt:c.n})) }
 function renderPlayers(){
   const pi=Math.min(ui.sel,S.players.length-1);
-  return h("nav",{class:"pbar","aria-label":"Путники"},S.players.map((q,i)=>h("button",{class:"pl"+(i===pi?" sel":"")+(i===S.turn?" turn":""),style:{"--pc":q.color},"aria-pressed":String(i===pi),onclick:()=>{ui.sel=i;render()}},
+  return h("nav",{class:"pbar","aria-label":"Путники"},S.players.map((q,i)=>{
+    const chn=q.prince!=null?"принц "+PRINCES[q.prince].n:CHARS[q.ch].n;
+    const mark=q.out?"💀":q.b===2?"👑":isMad(q)?"🌀":isSkipping(q)?"⏸":"";
+    const turn=i===S.turn;
+    return h("button",{class:"pl"+(i===pi?" sel":"")+(turn?" turn":"")+(isSkipping(q)?" skip":"")+(q.out?" out":""),style:{"--pc":q.color},"aria-pressed":String(i===pi),
+      title:`${q.name} — ${chn}${turn?", сейчас ходит":""}${isSkipping(q)?", пропускает ход":""}. ${i===pi?"Нажми, чтобы открыть карту путника.":"Нажми, чтобы выбрать; ещё раз — карта путника."}`,
+      onclick:()=>{ if(i===pi) showTravCard(q); else { ui.sel=i; render() } }},
       h("span",{class:"ava",role:"img","aria-label":CHARS[q.ch].n,style:q.prince!=null?avatarStyle(PRINCES[q.prince].c,[.22,.15]):avatarStyle(CHARS[q.ch].c,(CHINFO[CHARS[q.ch].n]||{av:[.2,.15]}).av)}),
-      h("span",{class:"who"},h("b",{text:(q.bot?"🤖 ":"")+q.name}),h("br"),h("small",{text:(q.prince!=null?"принц "+PRINCES[q.prince].n:CHARS[q.ch].n)+(q.out?" · выбыл":q.b===2?" · в Эмбере":isMad(q)?" · безумен":"")})),
-      h("span",{class:"mini",text:`${q.s}/${q.u}/${q.m} ♥${q.z} ✦${q.o} ${q.g}т`}))));
+      h("span",{class:"who"},h("b",{text:(q.bot?"🤖 ":"")+q.name}),mark?h("span",{class:"mk",text:" "+mark}):null),
+      h("span",{class:"mini"},h("i",{class:"cs",title:"Сила",text:q.s}),h("i",{class:"cu",title:"Ум",text:q.u}),h("i",{class:"cm",title:"Магия",text:q.m}),h("i",{class:"cz",title:"Жизнь",text:"♥"+q.z}),h("i",{class:"co",title:"Очки опыта",text:"✦"+q.o}),h("i",{class:"cg",title:"Талеры",text:q.g+"т"})));
+  }));
 }
 function itemSlots(p,pi){
   const horse=hasHorse(p);
@@ -2364,14 +2396,18 @@ function renderSide(){
   // ход и кубики
   const dv=S.dice?S.dice.vals:[];
   const moved=!!(S.tstate&&S.tstate.moved);
-  const step=S.res?["3","Выполни условия поля во всплывающем окне."]:S.move?["2","Нажми на подсвеченное поле, куда идёшь."]:moved?["✓","Ход сделан. Нажми «Закончить ход», чтобы передать ход следующему."]:cur().b!==1?["1","Королевство Эмбер: передвинь фишку, затем закончи ход."]:isMad(cur())?["1","Ты безумен (ПУ = 0): брось кубик, путник сам пойдёт по часовой стрелке к Лазарету."]:["1","Брось кубик на ход."];
+  const mainBtn=(()=>{ const q=cur();
+    if(S.res) return h("button",{class:"btn gold mainact",onclick:()=>renderRes(),text:"Вернуться к условиям поля"});
+    if(S.move) return h("button",{class:"btn mainact",disabled:true,text:"Выбери поле на карте"});
+    if(moved||q.b!==1) return h("button",{class:"btn gold mainact"+(moved?" pulse":""),disabled:!canAct()||!!(S.comp&&S.comp.length),title:q.b!==1&&!moved?"Королевство Эмбер: передвинь фишку вручную, затем закончи ход":"",onclick:endTurn,text:"Закончить ход →"});
+    if(moveRules(q).nameBy) return null;
+    return h("button",{class:"btn gold mainact",disabled:!canAct(),title:isMad(q)?"Безумен (ПУ = 0): путник сам пойдёт по часовой стрелке к Лазарету":"",onclick:()=>rollMove(),text:"Бросок на ход"}) })();
+  const duel=(()=>{ const q=cur(); return !!q&&!q.out&&S.players.some(o=>o!==q&&!o.out&&o.b===q.b&&(q.b!==1||o.cell===q.cell)) })();
   side.append(h("div",{class:"sec"},
     h("h3",{text:"Раунд "+S.round+" · ходит "+cur().name}),
-    h("div",{class:"step"+(step[0]==="✓"?" done":"")},h("span",{class:"stepn",text:step[0]}),h("span",{text:step[1]})),
     h("div",{class:"row"},
-      (()=>{ const q=cur(); const MR=q.b===1?moveRules(q):{}; return MR.nameBy?null:h("button",{class:"btn"+(moved?"":" gold"),disabled:!canAct()||!!S.move||moved,onclick:()=>rollMove(),text:moved?"Ход сделан":"Бросок на ход"}) })(),
-      h("button",{class:"btn",disabled:!canAct(),onclick:()=>rollDice(1),text:"Кубик"}),
-      h("button",{class:"btn",disabled:!canAct(),onclick:()=>rollDice(2),text:"2 кубика"}),
+      mainBtn,
+      duel?h("button",{class:"btn small",disabled:!canAct(),title:"Рядом другой путник: можно сразиться",onclick:showCombat,text:"⚔ Дуэль"}):null,
       h("div",{class:"dice"},dv.map((v,j)=>h("div",{class:"die"+(S.dice&&Date.now()-S.dice.ts<1500?" roll":""),"aria-label":"Выпало "+v,text:v})))),
     (()=>{ const q=cur(); if(q.b!==1||moved||S.move||S.res) return null; const MR=moveRules(q); const nm=MR.nameBy?{max:6,txt:`Невезение: число на ход называет ${MR.nameBy}`}:MR.named?{max:MR.named.max,txt:`Карта №${MR.named.id}: можешь назвать число вместо броска (осталось ${MR.named.left})`}:null;
       const info=[MR.even?"Очарованность: ходишь только на чётное число, на нечётное стоишь.":"",MR.storm?"Буря в этом Мире: только 1 поле по часовой стрелке.":"",MR.sleep?"Сонная болезнь: чёт 1 поле, нечет 2 поля по часовой стрелке до лазарета.":"",MR.noLeave?"Мир покинуть нельзя.":""].filter(Boolean);
@@ -2381,15 +2417,7 @@ function renderSide(){
     chName(cur())==="Звездочёт"&&cur().prince==null&&cur().b===1&&!(S.tstate&&(S.tstate.moved||S.tstate.prophecy))&&!S.move&&!S.res?h("div",{class:"row"},h("button",{class:"btn chab",disabled:!canAct()||cur().g<1,onclick:starPeek,text:"✦ Звездочёт: посмотреть верхнюю карту (1 талер)"})):null,
     travAbilities(),
     CHARS[cur().ch].n==="Эльф"&&cur().prince==null&&!(S.tstate&&(S.tstate.moved||S.tstate.prophecy))&&!S.move?h("div",{class:"row"},h("button",{class:"btn",disabled:!canAct(),onclick:elfProphecy,text:"Эльф: узнать будущее (бросок)"})):null,
-    S.res?h("div",{class:"row"},h("button",{class:"btn gold",onclick:()=>renderRes(),text:"Вернуться к условиям поля"})):
-    S.drawn.length?h("div",{class:"row"},h("button",{class:"btn gold",onclick:showDrawn,text:"Открытые карты ("+S.drawn.length+")"})):null,
-    h("div",{class:"row"},
-      h("button",{class:"btn small",onclick:showCombat,text:"Битва"}),
-
-      h("button",{class:"btn small",onclick:showSupply,text:"Поле предметов ("+S.supply.length+")"}),
-      h("button",{class:"btn small",onclick:showDiscard,text:"Сброс ("+S.discard.length+")"}),
-      h("span",{class:"chip",text:"Колода: "+S.deck.length})),
-    h("button",{class:"btn"+(moved&&!S.res&&!S.move?" gold pulse":""),disabled:!canAct()||!!S.res,onclick:endTurn,text:"Закончить ход →"}),
+    !S.res&&S.drawn.length?h("div",{class:"row"},h("button",{class:"btn gold",onclick:showDrawn,text:"Открытые карты ("+S.drawn.length+")"})):null,
     ui.bugAsk?h("div",{class:"row bugask"},h("button",{class:"btn small",onclick:()=>{ui.bugAsk=0;bugReport()},text:"🐞 Были ошибки в логике игры"}),h("button",{class:"btn small linkish",onclick:()=>{ui.bugAsk=0;render()},text:"Всё было верно"})):null
   ));
   { const cb=chatBox(); if(cb) side.append(cb) }
@@ -2408,7 +2436,6 @@ function renderSide(){
   side.append(h("div",{class:"sec",style:{"--pc":p.color}},
     h("h3",{},h("span",{style:{width:"12px",height:"12px",borderRadius:"50%",background:p.color,display:"inline-block"}}),h("span",{text:p.name+(isTurn?" · ваш ход":"")})),
     p.prince==null?h("div",{class:"tags"},chInfo(p).tags.map(t=>h("span",{class:"tag skill",text:t}))):null,
-    h("button",{class:"btn small linkish",onclick:()=>modal(p.prince!=null?PRINCES[p.prince].n:ch.n,h("img",{class:"big wide",src:charSrc(p.prince!=null?PRINCES[p.prince].c:ch.c),alt:ch.n})),text:"Карта путника целиком"}),
     h("div",{class:"stats"},statBox("s","s"),statBox("u","u"),statBox("m","m"),statBox("z","z"),statBox("o","o"),statBox("g","g")),
     h("div",{class:"row"},p.bot?h("button",{class:"btn small gold",disabled:!canAct(),onpointerdown:e=>{ e.preventDefault(); p.bot=false; if(botTimer){clearTimeout(botTimer);botTimer=null} log(`<b>${esc(p.name)}</b>: теперь снова ходит человек.`); commit() },text:"✋ Забрать путника у компьютера"})
       :ui.botAsk===pi?h("span",{class:"row"},h("span",{class:"empty",text:`За «${p.name}» будет ходить компьютер. Точно?`}),h("button",{class:"btn small",onclick:()=>{ ui.botAsk=null; p.bot=true; if(!S.botHost) S.botHost=CLIENT; log(`<b>${esc(p.name)}</b>: теперь ходит компьютер.`); commit() },text:"Да"}),h("button",{class:"btn small",onclick:()=>{ ui.botAsk=null; render() },text:"Нет"}))
@@ -2439,7 +2466,7 @@ function renderSide(){
   const lg=h("div",{class:"log"});
   S.log.slice(-60).reverse().forEach(l=>{const d=document.createElement("div"); d.innerHTML=l.x; lg.append(d)});
   side.append(h("div",{class:"sec"},h("h3",{text:"Журнал"}),lg));
-  side.append(h("div",{class:"sec"},h("div",{class:"row"},h("button",{class:"btn small",disabled:!canAct(),onclick:confirmNew,text:"Новая партия"}),h("button",{class:"btn small",onclick:bugReport,text:"🐞 Сообщить об ошибке"}))));
+  side.append(h("div",{class:"sec"},h("div",{class:"row"},h("button",{class:"btn small",onclick:bugReport,text:"🐞 Сообщить об ошибке"}))));
   return side;
 }
 function confirmNew(){
@@ -2462,15 +2489,26 @@ function render(){
   if(!S){renderSetup();return}
   const app=document.getElementById("app");
   const status=online.ref?(online.status==="online"?(online.canWrite?(MODE==="shared"||!online.uid?"Общий стол":"Моя партия"+(online.me?": "+online.me:"")):"Онлайн · только просмотр"):online.status==="error"?"Нет связи":"Подключение…"):online.db&&MODE!=="shared"?"Моя партия · в этом браузере":"Локально: на одном экране";
-  const tabs=[["board1","Мир приключений"],["board2","Королевство Эмбер"],["catalog","Каталог и правила"]];
+  const tabs=[["board1","Мир приключений"],["board2","Королевство Эмбер"]];
+  const short=status.replace("Локально: на одном экране","Локально").replace("Моя партия · в этом браузере","В браузере").replace(/^Моя партия: .*/,"Моя партия").replace("Онлайн · только просмотр","Просмотр");
+  const bots=S.players.some(q=>q.bot);
+  const go=f=>()=>{ ui.menu=false; f() };
+  const menu=ui.menu?[h("div",{class:"menuveil",onclick:()=>{ui.menu=false;render()}}),
+    h("div",{class:"menu",role:"menu"},
+      h("button",{class:"mi",role:"menuitem",onclick:go(()=>{ui.tab="catalog";render()}),text:"📖 Каталог и правила"}),
+      h("button",{class:"mi",role:"menuitem",onclick:go(()=>{render();showSupply()}),text:"🎒 Поле предметов ("+S.supply.length+")"}),
+      h("div",{class:"mnote",text:"🂠 Колода: "+S.deck.length+" "+plural(S.deck.length,"карта","карты","карт")+" · сыграно: "+S.discard.length}),
+      online.db?h("button",{class:"mi",role:"menuitem",title:"Своя партия видна только тебе; общий стол один на всех, у кого есть ссылка",onclick:go(()=>switchMode(MODE==="shared"?"mine":"shared")),text:MODE==="shared"?"👤 Перейти в мою партию":"👥 Перейти за общий стол"}):null,
+      bots?h("button",{class:"mi",role:"menuitem",onclick:()=>{ ui.botSpeed=((ui.botSpeed!=null?ui.botSpeed:1)+1)%3; try{localStorage.setItem("korona-botspeed",ui.botSpeed)}catch(_){} render() },text:"🐢 Скорость компьютера: "+BOT_SPEEDS[ui.botSpeed!=null?ui.botSpeed:1][0]}):null,
+      h("button",{class:"mi",role:"menuitem",onclick:go(()=>{render();bugReport()}),text:"🐞 Сообщить об ошибке"}))]:[];
   const top=h("header",{class:"top"},
     h("span",{class:"brand",text:"Корона Эмбера"}),
     h("div",{class:"tabs"},tabs.map(([k,n])=>h("button",{class:"tab","aria-pressed":String(ui.tab===k),onclick:()=>{ui.tab=k;render()},text:n}))),
     h("span",{class:"spacer"}),
-    h("span",{class:"chip"+(online.status==="online"?" on":""),text:status}),
-    S.players.some(q=>q.bot)?h("button",{class:"btn small"+(ui.botPause?" gold":""),onpointerdown:e=>{ e.preventDefault(); setBotPause(!ui.botPause) },text:ui.botPause?"▶ Компьютер: продолжить":"⏸ Компьютер: стоп"}):null,
-    S.players.some(q=>q.bot)?h("button",{class:"btn small",title:"Скорость ходов компьютера",onpointerdown:e=>{ e.preventDefault(); ui.botSpeed=((ui.botSpeed!=null?ui.botSpeed:1)+1)%3; try{localStorage.setItem("korona-botspeed",ui.botSpeed)}catch(_){} render() },text:"🐢 Скорость: "+BOT_SPEEDS[ui.botSpeed!=null?ui.botSpeed:1][0]}):null,
-    online.db?h("button",{class:"btn small",title:"Своя партия видна только тебе; общий стол один на всех, у кого есть ссылка",onclick:()=>switchMode(MODE==="shared"?"mine":"shared"),text:MODE==="shared"?"Общий стол → моя партия":"Моя партия → общий стол"}):null);
+    h("span",{class:"chip"+(online.status==="online"?" on":""),title:status,text:short}),
+    bots?h("button",{class:"btn small icon"+(ui.botPause?" gold":""),title:ui.botPause?"Компьютер: продолжить":"Компьютер: стоп","aria-label":ui.botPause?"Компьютер: продолжить":"Компьютер: стоп",onpointerdown:e=>{ e.preventDefault(); setBotPause(!ui.botPause) },text:ui.botPause?"▶🤖":"⏸🤖"}):null,
+    h("button",{class:"btn small icon",title:"Новая партия","aria-label":"Новая партия",disabled:!canAct(),onclick:confirmNew,text:"⟲"}),
+    h("span",{class:"menuwrap"},h("button",{class:"btn small icon","aria-label":"Меню","aria-expanded":String(!!ui.menu),onclick:()=>{ui.menu=!ui.menu;render()},text:"☰"}),...menu));
   const main=h("main",{class:"table"}, ui.tab==="catalog"?renderCatalog():renderBoard(ui.tab), renderSide());
   const sideOld=document.querySelector("aside.side"); const sc=sideOld?sideOld.scrollTop:0;
   app.replaceChildren(h("div",{class:"app",style:{display:"contents"}},top,renderPlayers(),main));

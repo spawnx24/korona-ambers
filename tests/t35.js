@@ -16,6 +16,6 @@ const {chromium}=require('playwright');
  console.log('report', await pg.evaluate(()=>Object.entries(window.__store).filter(([k])=>k.startsWith('reports')).map(([k,v])=>[v.text,v.name,v.state.length,v.log.length])));
  await pg.click('text=💬 Чат'); await pg.fill('.chat input','привет'); await pg.click('.chat button:has-text("Отправить")'); await pg.waitForTimeout(200);
  console.log('chat', await pg.locator('.chatlist').textContent());
- await pg.click('text=Моя партия → общий стол'); await pg.waitForTimeout(300); console.log('shared', await pg.locator('header.top, .setup h1').first().textContent().catch(()=>''), await pg.evaluate(()=>[MODE,!!S]));
+ await pg.click('[aria-label="Меню"]'); await pg.click('text=Перейти за общий стол'); await pg.waitForTimeout(300); console.log('shared', await pg.locator('header.top, .setup h1').first().textContent().catch(()=>''), await pg.evaluate(()=>[MODE,!!S]));
  await pg.screenshot({path:'t35.png'});
  console.log(errs); await b.close()})();

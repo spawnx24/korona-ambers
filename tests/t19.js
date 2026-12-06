@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1300,height:900}});
+ const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.goto('http://localhost:8765/play.html'); await pg.evaluate(()=>localStorage.clear()); await pg.reload(); await pg.waitForTimeout(500);
+ await pg.click('text=Начать партию'); await pg.waitForTimeout(800);
+ console.log(await pg.evaluate(()=>{const bad=[]; for(const w in MAD_RING){const R=MAD_RING[w]; for(let i=0;i<R.length;i++){const a=CELL_IX[R[i]], c=CELL_IX[R[(i+1)%R.length]]; if(a==null) bad.push("nocell "+R[i]); else if(!(w==="g"&&i===R.length-1)&&!ADJ[a].has(c)) bad.push(R[i]+"/"+R[(i+1)%R.length])}} return "badadj: "+bad.join(", ")}));
+ console.log(await pg.evaluate(()=>{const out=[]; const p=S.players[0]; p.u=0; for(const s of ["Полые холмы","Саванна","Банк","Застава","Обменный пункт (восток)","Зона мутаций"]) for(const n of [2,6]){placeOn(p,CELL_IX[s]); const m=madPath(p,n); out.push(s+" "+n+": "+m.path.map(c=>CELLS[c][0]).join(" → "))} return out.join("\n")}));
+ await pg.evaluate(()=>{const p=S.players[0]; p.u=0; placeOn(p,CELL_IX["Пустыня"]); S.tstate={}; commit(); rollMove()});
+ await pg.waitForTimeout(300); await pg.screenshot({path:'mad.png'});
+ console.log(await pg.evaluate(()=>JSON.stringify(S.move.t)));
+ await pg.evaluate(()=>{const c=+Object.keys(S.move.t)[0]; moveTo(c)}); await pg.waitForTimeout(300);
+ console.log(await pg.evaluate(()=>[CELLS[S.players[0].cell][0],S.players[0].u]));
+ console.log(errs); await b.close()})();

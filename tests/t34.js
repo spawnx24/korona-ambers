@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1300,height:900}});
+ const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.goto('http://localhost:8765/play.html'); await pg.evaluate(()=>localStorage.clear()); await pg.reload(); await pg.waitForTimeout(500);
+ await pg.evaluate(()=>{setupPlayers.length=0; setupPlayers.push({name:"А",ch:0},{name:"Б",ch:15}); window.playFx=()=>{}}); await pg.click('text=Начать партию'); await pg.waitForTimeout(500);
+ const ev=(f,a)=>pg.evaluate(f,a);
+ const ids=await ev(()=>Object.keys(CF).map(Number).filter(i=>(CTYPE[i]==="enemy"||CTYPE[i]==="undead")&&CF[i].st&&CF[i].o.some(o=>o.fight&&!o.w&&!o.need)).slice(0,3));
+ console.log(ids);
+ const setup=(card,items)=>ev(([card,items])=>{ S.res=null; const p=cur(); p.o=14; p.s=5; p.u=5; p.m=5; p.items=[]; for(const n of items){ const i=S.supply.indexOf(n); if(i>=0) S.supply.splice(i,1); p.items.push(n) } const c=CELL_IX["Прерия"]; placeOn(p,c); S.res={p:0,cell:c,lines:[],notes:[],rolls:[{}],used:1,stage:"cards",cardsInstead:1,chain:1}; S.deck=S.deck.filter(x=>x!==card); S.drawn=[card]; commit() },[card,items]);
+ await setup(ids[0],[24,52]); await pg.locator('button:has-text("Амулет №5")').click();
+ await setup(ids[1],[52]); console.log((await pg.locator('.cardfx button').allTextContents()).join(' || '));
+ await ev(()=>{window._r=Math.random; Math.random=()=>0.99}); await pg.locator('.cardfx button:has-text("в бой идёт")').first().click(); await ev(()=>{Math.random=window._r});
+ console.log(await ev(()=>[JSON.stringify(cur().charm), cur().cards.join(), S.res.lines.slice(-2).map(l=>l.t).join(' | ')]));
+ console.log(errs); await b.close()})();

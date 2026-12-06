@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1300,height:900}});
+ const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.goto('http://localhost:8765/play.html'); await pg.evaluate(()=>localStorage.clear()); await pg.reload(); await pg.waitForTimeout(500);
+ await pg.evaluate(()=>{setupPlayers.length=0; setupPlayers.push({name:"А",ch:0},{name:"Б",ch:15}); window.playFx=()=>{}}); await pg.click('text=Начать партию'); await pg.waitForTimeout(500);
+ const ev=(f,a)=>pg.evaluate(f,a);
+ const go=(cell,fr)=>ev(([cell,fr])=>{ const p=cur(); p.cards=fr; S.res=null; placeOn(p,CELL_IX[cell]); startRes(S.turn,CELL_IX[cell]); commit() },[cell,fr]);
+ const btns=async()=>(await pg.locator('.resctrl button').evaluateAll(a=>a.map(x=>(x.disabled?"[x] ":"[ ] ")+x.textContent))).join(' || ');
+ await go("Эпицентр",[145]); console.log("A:",await btns());
+ await pg.click('text=🤝 Беспечность: не выполнять условия поля'); console.log("A2:",await pg.locator(".modal button").evaluateAll(a=>a.map(x=>x.textContent).join(" | ")), await ev(()=>S.res&&S.res.lines.map(l=>l.t).join(" / ")));
+ await go("Перевал",[22]); console.log("B:",await btns());
+ await pg.click('text=Выполнить условия поля'); console.log("B2:",await btns(), await ev(()=>!!S.res.track));
+ await go("Эпицентр",[]); console.log("C:",await btns());
+ await go("Выжженная земля",[130]); await pg.click('text=🤝 Беспечность: не выполнять условия поля'); console.log("D:",await btns(), await ev(()=>S.drawn));
+ console.log(errs); await b.close()})();

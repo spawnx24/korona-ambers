@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');
+(async()=>{
+ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1400,height:860}});
+ const errs=[]; pg.on('pageerror',e=>errs.push(e.message)); pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+ await pg.goto('http://localhost:8765/play.html'); await pg.waitForTimeout(800);
+ await pg.screenshot({path:'test/setup.png'});
+ await pg.fill('#pname0','Иван'); await pg.fill('#pname1','Петя');
+ await pg.click('text=+ Добавить игрока'); await pg.fill('#pname2','Маша');
+ await pg.selectOption('#pch0','0');
+ await pg.click('text=Начать партию'); await pg.waitForTimeout(2500);
+ await pg.screenshot({path:'test/board.png'});
+ await pg.click('text=Взять 2'); await pg.waitForTimeout(800);
+ await pg.screenshot({path:'test/drawn.png'});
+ await pg.click('.cardbox >> nth=0 >> text=Оставить на поле'); await pg.waitForTimeout(300);
+ await pg.click('.cardbox >> nth=0 >> text=Взять себе'); await pg.waitForTimeout(500);
+ await pg.click('text=Бросить кубик'); await pg.waitForTimeout(300);
+ await pg.click('text=Закончить ход →'); await pg.waitForTimeout(500);
+ await pg.screenshot({path:'test/after.png'});
+ const pg2=await b.newPage({viewport:{width:400,height:850}}); await pg2.goto('http://localhost:8765/play.html'); await pg2.waitForTimeout(1500);
+ await pg2.screenshot({path:'test/phone.png',fullPage:false});
+ console.log('errors',errs);
+ await b.close();
+})();

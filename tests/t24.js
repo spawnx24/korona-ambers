@@ -1,0 +1,24 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1300,height:900}});
+ const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.goto('http://localhost:8765/play.html'); await pg.evaluate(()=>localStorage.clear()); await pg.reload(); await pg.waitForTimeout(500);
+ await pg.evaluate(()=>{setupPlayers.forEach((p,i)=>p.ch=i); window.playFx=()=>{}}); await pg.click('text=Начать партию'); await pg.waitForTimeout(500);
+ const ev=f=>pg.evaluate(f);
+ await ev(()=>{const p=cur(); p.cards=[28,7]; const c=CELL_IX["Пещера сокровищ"]; placeOn(p,c); startRes(S.turn,c); commit()});
+ await pg.waitForTimeout(200);
+ console.log('cave nopass enabled:', await pg.locator('.resbox button:has-text("пропуск")').isEnabled());
+ await ev(()=>{finishRes(true); const p=cur(); p.cards=[28,101]; const c=CELL_IX["Пещера сокровищ"]; placeOn(p,c); startRes(S.turn,c); commit()});
+ await pg.waitForTimeout(200);
+ await pg.click('.resbox button:has-text("пропуск")'); await pg.waitForTimeout(200);
+ console.log('thumbs', await pg.locator('.resbox .thumbs img').evaluateAll(a=>a.map(i=>i.alt)));
+ await pg.locator('.resbox .thumbs img').first().click(); await pg.waitForTimeout(200);
+ console.log('after', await ev(()=>[cur().cards, S.res.lines.slice(-2).map(l=>l.t)]));
+ await ev(()=>{finishRes(true)});
+ // with friend loses: force
+ console.log('with', await ev(()=>{const p=cur(); p.cards=[133]; p.s=0; p.z=5; ensureCardRes&&0; const o=CF[189].o.find(x=>x.fight); const real=Math.random; Math.random=()=>0; S.res=null; startRes(S.turn,p.cell); S.drawn=[189]; cardFight(189,o); Math.random=real; return [p.cards,p.z,S.res.lines.slice(-4).map(l=>l.t).join(" | ")]}));
+ await ev(()=>{S.res=null;S.drawn=[]});
+ console.log('instead', await ev(()=>{const p=cur(); p.cards=[145]; p.z=5; const o=CF[189].o.find(x=>x.fight); const real=Math.random; Math.random=()=>0; startRes(S.turn,p.cell); S.drawn=[189]; friendFight(189,o,145); Math.random=real; return [p.cards,p.z,S.res.lines.slice(-2).map(l=>l.t).join(" | ")]}));
+ await ev(()=>{S.res=null;S.drawn=[]; const p=cur(); p.items=[7,10,5,6,9,3]; commit()});
+ await pg.waitForTimeout(200); await pg.locator('.slots').screenshot({path:'horse.png'});
+ console.log(await ev(()=>[slotsUsed(cur()),slotCap(cur())]));
+ console.log(errs); await b.close()})();

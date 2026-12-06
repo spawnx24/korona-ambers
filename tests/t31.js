@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1300,height:900}});
+ const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.goto('http://localhost:8765/play.html'); await pg.evaluate(()=>localStorage.clear()); await pg.reload(); await pg.waitForTimeout(500);
+ await pg.evaluate(()=>{setupPlayers.length=0; setupPlayers.push({name:"Гоб",ch:3},{name:"Сл",ch:15}); window.playFx=()=>{}}); await pg.click('text=Начать партию'); await pg.waitForTimeout(500);
+ const ev=(f,a)=>pg.evaluate(f,a);
+ console.log(await ev(()=>{S.onBoard=[]; const p=cur(); const c=CELL_IX["Магшоп"]; placeOn(p,c); S.deck=S.deck.filter(x=>x!==28); startRes(0,c); S.discard.push(...S.drawn); S.drawn=[]; commit(); return [S.drawn.join(),chName(p),!!SHOPS["Магшоп"], JSON.stringify(Object.keys(S.res))]}));
+ await pg.waitForTimeout(300); await pg.screenshot({path:'test/t31.png'});
+ console.log(await pg.locator('.shop').count(), await pg.locator('button:has-text("Украсть")').count());
+ await ev(()=>{window._r=Math.random; Math.random=()=>0.99}); await pg.locator('button:has-text("Украсть")').first().click(); await ev(()=>{Math.random=window._r}); console.log('stole', await ev(()=>[cur().items.map(i=>ITEMS[i].n).join(),cur().stolen,S.log.slice(-1)[0].x]), await pg.locator('button:has-text("Украсть")').evaluateAll(a=>a.filter(x=>!x.disabled).length)); await pg.screenshot({path:'test/t31.png'});
+ console.log(errs); await b.close()})();

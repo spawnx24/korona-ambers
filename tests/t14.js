@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1300,height:1000}});
+ const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.goto('http://localhost:8765/play.html'); await pg.evaluate(()=>localStorage.clear()); await pg.reload(); await pg.waitForTimeout(500);
+ await pg.click('text=Начать партию'); await pg.waitForTimeout(800);
+ await pg.evaluate(()=>{const p=S.players[S.turn]; p.items=[6,3,7]; p.o=2; commit()}); await pg.waitForTimeout(300);
+ const el=await pg.$('.slots'); await el.scrollIntoViewIfNeeded(); const bb=await el.boundingBox();
+ await pg.screenshot({path:'sl1.png',clip:{x:930,y:bb.y-40,width:370,height:bb.height+80}});
+ await pg.evaluate(()=>{const p=S.players[S.turn]; p.items=[6,3,5,10,32]; commit()}); await pg.waitForTimeout(300);
+ const bb2=await (await pg.$('.slots')).boundingBox();
+ await pg.screenshot({path:'sl2.png',clip:{x:930,y:bb2.y-40,width:370,height:bb2.height+110}}); console.log(errs); await b.close()})();

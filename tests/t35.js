@@ -1,0 +1,21 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1300,height:900}});
+ const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.addInitScript(()=>{ const store={}; const subs=[]; const fire=()=>subs.forEach(f=>f());
+  const docRef=p=>({set:async v=>{store[p]=v;fire()}, onSnapshot:(cb)=>{const f=()=>cb({exists:!!store[p],data:store[p]}); subs.push(f); setTimeout(f,10); return ()=>{}}});
+  const col=p=>({add:async v=>{const id=p+"/"+Math.random(); store[id]=v; fire(); return docRef(id)}, orderBy(){return this}, limit(){return this},
+    onSnapshot:(cb)=>{const f=()=>cb({docs:Object.keys(store).filter(k=>k.startsWith(p+"/")).map(k=>({data:store[k]}))}); subs.push(f); setTimeout(f,10); return ()=>{}}});
+  window.__store=store;
+  window.claude={use:async n=>n==="db"?{doc:docRef,collection:col}:n==="user"?{can:async()=>true,id:async()=>"u1",me:async()=>({name:"Ваня"})}:null} });
+ await pg.goto('http://localhost:8765/play.html'); await pg.evaluate(()=>localStorage.clear()); await pg.reload(); await pg.waitForTimeout(500);
+ console.log('setup text', await pg.locator('.setup p').nth(1).textContent());
+ await pg.evaluate(()=>{setupPlayers.length=0; setupPlayers.push({name:"А",ch:0}); window.playFx=()=>{}}); await pg.click('text=Начать партию'); await pg.waitForTimeout(500);
+ console.log('keys', await pg.evaluate(()=>Object.keys(window.__store)), await pg.locator('header.top').textContent());
+ await pg.evaluate(()=>{ S.tstate={moved:1}; commit() }); await pg.click('text=Закончить ход →'); await pg.waitForTimeout(200);
+ await pg.click('text=🐞 Были ошибки в логике игры'); await pg.fill('#bugtext','тест бага'); await pg.click('.modal button:has-text("Отправить")'); await pg.waitForTimeout(200);
+ console.log('report', await pg.evaluate(()=>Object.entries(window.__store).filter(([k])=>k.startsWith('reports')).map(([k,v])=>[v.text,v.name,v.state.length,v.log.length])));
+ await pg.click('text=💬 Чат'); await pg.fill('.chat input','привет'); await pg.click('.chat button:has-text("Отправить")'); await pg.waitForTimeout(200);
+ console.log('chat', await pg.locator('.chatlist').textContent());
+ await pg.click('text=Моя партия → общий стол'); await pg.waitForTimeout(300); console.log('shared', await pg.locator('header.top, .setup h1').first().textContent().catch(()=>''), await pg.evaluate(()=>[MODE,!!S]));
+ await pg.screenshot({path:'t35.png'});
+ console.log(errs); await b.close()})();

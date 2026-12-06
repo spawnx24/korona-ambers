@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1300,height:900}});
+ const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
+ await pg.goto('http://localhost:8765/play.html'); await pg.evaluate(()=>localStorage.clear()); await pg.reload(); await pg.waitForTimeout(300);
+ await pg.evaluate(()=>{setupPlayers.length=0; setupPlayers.push({name:"А",ch:0}); window.playFx=()=>{}}); await pg.click('text=Начать партию'); await pg.waitForTimeout(300);
+ const r=await pg.evaluate(()=>{ const p=cur(); const o={}; p.o=20; p.items=[33,31,21,10,55]; S.supply=S.supply.filter(i=>!p.items.includes(i));
+  o.base=itemBonus(p).s; p.cards.push(66); o.c66=itemBonus(p).s; p.cards.pop();
+  p.cards.push(71); o.a71=itemOk(p,21); o.ban=amuletBlock(p,22); p.cards.pop();
+  o.foe156=[itemOk(p,31),withFoe(156,()=>itemOk(p,31)),withFoe(156,()=>itemOk(p,21)),withFoe(42,()=>itemOk(p,33)),withFoe(61,()=>[itemOk(p,33),itemOk(p,55),itemOk(p,31)])];
+  o.fight61=itemBonus(p,61).s; o.slots=[slotCap(p)]; p.cards.push(133); o.slots.push(slotCap(p)); p.cards.pop();
+  const out=[]; const w=CFX.mag88(p,out); o.m88=[w,p.mag88.map(i=>ITEMS[i].n),p.items.map(i=>ITEMS[i].n),out.join("; ")]; p.cards.push(88);
+  o.after88=itemOk(p,33); p.mag88=[]; mag88Check(p); o.disc88=[p.cards.includes(88),S.discard.includes(88),p.mag88];
+  const o2=[]; p.items.push(56); S.round=1; CFX.bruxa(p,o2); o.bruxa=[p.items.includes(56),itemOk(p,21),o2.join("; ")]; S.round=4; o.bruxa2=itemOk(p,21);
+  o.c125=JSON.stringify(CF[125].o[2].e); return o });
+ console.log(JSON.stringify(r,null,1)); console.log(errs); await b.close()})();

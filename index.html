@@ -1386,7 +1386,7 @@ function switchMode(m){ if(m===MODE) return; MODE=m; try{localStorage.setItem("k
 // ---------- отчёты об ошибках ----------
 // Отчёты 🐞 уходят в Google Форму владельца (ответы складываются в его Google Таблицу).
 // url: ссылка formResponse формы; text/info: идентификаторы полей entry.NNN.
-const REPORT_FORM={url:"",text:"",info:""};
+const REPORT_FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSeB6wIs88jdOawpJDx6CX_kjurfj6C9g2wfDW8qtOFa1uz6iw/formResponse",text:"entry.810529648",info:"entry.1396053503"};
 async function sendReportToForm(row){
   if(!REPORT_FORM.url||!REPORT_FORM.text) return false;
   const info=["Версия: "+row.ver,"Режим: "+row.mode,"Раунд: "+row.round,"Ходит: "+row.turnOf,"Игрок: "+(row.name||"—"),"Время: "+new Date(row.at).toLocaleString("ru-RU"),"Адрес: "+location.href,"","Журнал:",...row.log,"","Снимок партии:",row.state].join("\n").slice(0,45000);

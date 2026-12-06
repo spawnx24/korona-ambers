@@ -4,6 +4,8 @@
 
 Опубликованная версия: https://claude.ai/artifact/N9NovarBn3cCz9AA6wph4z
 
+Играть в браузере (после включения GitHub Pages): https://spawnx24.github.io/korona-ambers/
+
 ## Что где лежит
 
 - `index.html` — вся игра (разметка, стили и скрипт в одном файле). Так она публикуется как артефакт.
@@ -21,6 +23,10 @@ python3 -m http.server 8765
 ```
 
 Открыть http://localhost:8765/play.html. Без claude.ai игра идёт «за одним компьютером»: состояние хранится в браузере (localStorage), онлайн-синхронизации и отчётов об ошибках нет.
+
+## Сайт на GitHub Pages
+
+При каждом пуше в `main` workflow `.github/workflows/pages.yml` собирает `play.html` и выкладывает его вместе с `img/` на GitHub Pages. Без claude.ai игра идёт за одним компьютером: состояние в браузере, онлайн-стола и отчётов об ошибках нет.
 
 ## Тесты
 
